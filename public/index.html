@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Chat Global</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    margin:40px;
+}
+
+#chat{
+    border:1px solid #ccc;
+    height:300px;
+    overflow-y:auto;
+    padding:10px;
+    margin-bottom:10px;
+}
+
+input{
+    width:300px;
+    padding:10px;
+}
+
+button{
+    padding:10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<h1>Chat Global</h1>
+
+<div id="chat"></div>
+
+<input id="usuarioInput" placeholder="Tu nombre">
+<input id="mensajeInput" placeholder="Escribe un mensaje">
+<button onclick="enviarMensaje()">Enviar</button>
+<button onclick="limpiarMensajes()">Limpiar</button>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+
+const chat = document.getElementById("chat");
+
+function limpiarMensajes(){
+    chat.innerText=""
+}
+function enviarMensaje() {
+  const texto = mensajeInput.value.trim();
+  const usuario = document.getElementById("usuarioInput").value.trim();
+
+  if (texto === "" || usuario === ""){
+    alert("Tu nombre y el mensaje son obligatorios");
+    return;
+  }
+
+  socket.emit("mensaje", {
+    usuario: usuario,
+    texto: texto
+  });
+
+  mensajeInput.value = "";
+}
+socket.on("aviso",(mensaje)=>{
+    chat.innerHTML+=`<span style="color: gray;">${mensaje.info}</span>`
+});
+socket.on("mensaje", (data) => {
+
+    const p =document.createElement("p");
+
+    p.innerHTML = `
+        <strong>${data.usuario}</strong>
+        (${data.hora})
+        : ${data.texto}
+    `;
+
+    chat.appendChild(p);
+
+    chat.scrollTop =
+        chat.scrollHeight;
+
+});
+
+</script>
+
+</body>
+</html>
